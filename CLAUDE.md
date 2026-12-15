@@ -12,15 +12,21 @@ Contexto del proyecto para Claude Code. Léelo antes de diseñar o programar.
 
 **Ruleta & Sartén** es un juego cooperativo de cocina para parejas: giran una ruleta, cocinan juntos la receta que sale y, al calificarla, suman estrellas, medallas y una página en su álbum de cenas. Primero es para una pareja (los dueños del proyecto); después se abre a otras parejas y se migra a una app de celular en React Native.
 
-## Documentos de referencia
+## Documentos de referencia (en este repositorio)
 
-Son privados en claude.ai; pídele el acceso al dueño si no los puedes abrir.
+- **`docs/diseno-del-juego.md`:** el documento de diseño completo (juego, gustos y match, mundos, las 60 recetas, medallas, roles y retos, pantallas, sincronización, tecnología, fases y preguntas abiertas). Es la fuente de verdad del producto.
+- **`docs/pantallas/`:** las pantallas diseñadas, cada una como captura `.png` (390 × 844) y como código `.dc.html` con los estilos exactos, en claro y oscuro. Empieza por `docs/pantallas/README.md`, que dice qué es cada archivo, el flujo entre pantallas y en qué fase entra cada una.
+  - `docs/pantallas/mvp/`: las 5 pantallas del MVP actual en el estilo nuevo.
+  - `docs/pantallas/app/`: las 15 pantallas de la app completa.
 
-- Documento de diseño del juego (fuente de verdad): https://claude.ai/artifact/ScvLkZyftaQAMykVswyJ9o
-- Lienzo con las pantallas: https://claude.ai/artifact/Vu4RCu1XqwXAYR4W7smcE5
-  - Página «MVP · camino feliz»: las 5 pantallas del MVP en el estilo nuevo, en claro y oscuro.
-  - Páginas «Mesa lúdica · pantallas» y «Mesa lúdica · pantallas oscuras»: las 15 pantallas de la app completa.
-  - Página «Direcciones visuales»: las 4 direcciones que se evaluaron.
+Los originales están en claude.ai y son privados (el dueño tiene acceso): el documento en https://claude.ai/artifact/ScvLkZyftaQAMykVswyJ9o y el lienzo en https://claude.ai/artifact/Vu4RCu1XqwXAYR4W7smcE5. Si el original y la copia del repositorio difieren, manda el original.
+
+## Cómo construir una pantalla para que quede igual al diseño
+
+1. Abre su `.png` en `docs/pantallas/` y míralo antes de escribir código.
+2. Saca los valores exactos (colores, tamaños de letra, espacios, radios, sombras) de su `.dc.html`. No copies la estructura, que trae el envoltorio de la herramienta de diseño: escribe componentes de React con los tokens de la sección «Estilo visual».
+3. Respeta los textos tal como están en el diseño, salvo los datos de ejemplo.
+4. Al terminar, saca una captura de tu pantalla a 390 × 844 y compárala con el `.png`. Corrige las diferencias antes de seguir. Haz lo mismo con la versión oscura.
 
 ## Decisiones tomadas
 
