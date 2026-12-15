@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruleta de cena navideña</title>
+<meta name="claude:search" content="Una ruleta para decidir qué cocinar en una cena navideña para dos. Se gira la rueda, aparece un menú completo con plato, acompañamiento, ensalada y postre, con ilustración del plato e ingredientes; si gusta, se abre el paso a paso con temporizadores y una lista de compras. Estilo de postal navideña retro en menta, rojo tomate y mostaza, pensado para el celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#7fc8b8;--bg2:#3a1d14;--ink:#3a1d14;--mut:#2c4a43;--gold:#f0b232;--holly:#d83f33;--pine:#2f6f62;--paper:#fff8ec;--pi:#3a1d14;--line:#ecd9b8;--red:#c4372d;--soft:#f4e3c3}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(circle,rgba(255,248,236,.5) 1.6px,transparent 2.1px) 0 0/34px 34px;color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible,input:focus-visible+span{outline:3px solid var(--bg2);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+
+/* ruleta */
+.top{text-align:center;padding:28px 0 4px}
+.kick{color:#a92e25;font-weight:700;margin:0 0 8px;font-size:15px}
+h1{font-size:clamp(38px,9vw,52px);font-style:italic}
+.lede{color:var(--mut);margin:10px auto 0;max-width:30em}
+.stage{position:relative;width:clamp(270px,min(88vw,56vh),440px);aspect-ratio:1;margin:18px auto 6px}
+.stage::before{content:"";position:absolute;inset:2%;border-radius:50%;box-shadow:0 14px 30px rgba(58,29,20,.3)}
+.wheel{position:relative;width:100%;height:100%;transition:transform 5.2s cubic-bezier(.14,.72,.1,1)}
+.wheel svg{display:block;width:100%;height:100%}
+.ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:34px solid var(--holly);z-index:2}
+.ptr::after{content:"";position:absolute;left:-7px;top:-30px;width:14px;height:14px;border-radius:50%;background:#fff8ec;box-shadow:0 0 0 3px var(--holly)}
+.hub{position:absolute;left:50%;top:50%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid var(--bg2);background:var(--soft);color:var(--bg2);font-family:"DM Serif Display",Georgia,serif;font-size:clamp(17px,4.6vw,23px);z-index:2;box-shadow:0 4px 0 var(--bg2)}
+.hub:active{transform:translate(-50%,-48%);box-shadow:0 2px 0 var(--bg2)}
+.cta{display:block;width:min(100%,360px);margin:16px auto 6px;min-height:56px;border:0;border-radius:999px;background:var(--holly);color:#fff8ec;font-size:19px;font-weight:800}
+.cta:disabled,.hub:disabled{opacity:.7;cursor:wait}
+.note{text-align:center;color:var(--mut);font-size:14px;margin:6px 0 0}
+.saved{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:18px auto 0;padding:12px 16px;border-radius:16px;background:var(--pine);color:#fff8ec;max-width:460px;text-align:center}
+.saved button{border:2px solid var(--gold);background:none;border-radius:999px;min-height:44px;padding:0 16px;font-weight:700;color:var(--gold)}
+details.all{margin:22px auto 40px;max-width:560px;border-top:1px solid rgba(58,29,20,.2)}
+details.all summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mut);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.grid button{text-align:left;border:1px solid rgba(58,29,20,.18);background:var(--paper);border-radius:12px;padding:10px 12px;min-height:44px;font-size:15px}
+
+/* plato */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0}
+.back{border:0;background:none;color:var(--mut);font-weight:700;min-height:44px;padding:0 4px;font-size:16px}
+.paper{background:var(--paper);color:var(--pi);border-radius:22px;overflow:hidden;margin-bottom:16px}
+.art{background:var(--pine);padding:18px 16px 14px}
+.art svg{display:block;width:min(100%,330px);margin:0 auto}
+.in{padding:20px 20px 24px}
+.paper h2{font-size:clamp(30px,7vw,42px);color:var(--pi)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chip{background:var(--soft);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;margin:0 0 8px}
+.menu div{padding:10px 0;border-top:1px solid var(--line)}
+.menu dt{font-size:13px;color:#7a5a44;font-weight:700}
+.menu dd{margin:0;font-weight:700;font-size:16px;line-height:1.3}
+.paper h3{font-size:26px;margin:18px 0 6px;color:var(--red)}
+.sub{font-size:14px;color:#6b5444;margin:0 0 8px}
+.ing{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 22px}
+.ing h4{font-size:19px;margin:12px 0 4px}
+.ing ul{margin:0;padding-left:18px}
+.ing li{margin:2px 0}
+.acts{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg);z-index:5}
+.acts button{flex:1;min-height:54px;border-radius:999px;font-size:17px;font-weight:800}
+.b1{border:0;background:var(--holly);color:#fff8ec}
+.b2{border:2px solid var(--ink);background:none}
+
+/* cocina */
+.head{display:flex;gap:14px;align-items:center;margin:4px 0 14px}
+.head svg{width:84px;flex:none;border-radius:50%;background:var(--pine)}
+.head h2{font-size:clamp(26px,6.4vw,36px)}
+.head p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:rgba(58,29,20,.12);border-radius:999px;padding:4px;margin-bottom:14px}
+.tabs button{border:0;background:none;border-radius:999px;min-height:46px;font-weight:800;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff8ec}
+.steps{list-style:none;margin:0;padding:6px 18px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--red);background:none;color:var(--red);font-weight:800;font-size:17px}
+.done .chk{background:var(--pine);border-color:var(--pine);color:#fff}
+.done p{opacity:.5;text-decoration:line-through}
+.steps p{margin:0;font-size:17px;line-height:1.5}
+.tg{font-size:13px;font-weight:800;color:var(--red);display:block;margin-bottom:2px}
+.tmr{margin-top:10px;min-height:42px;border-radius:999px;border:2px solid var(--pine);background:none;color:var(--pine);font-weight:800;padding:0 16px;font-size:15px}
+.tmr.on{background:var(--pine);color:#fff}
+.tmr.ok{background:var(--holly);border-color:var(--holly);color:#fff}
+.shop{padding:6px 18px 18px}
+.shop h4{font-family:"DM Serif Display",Georgia,serif;font-size:20px;margin:16px 0 4px;color:var(--red)}
+.shop label{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;border-top:1px solid var(--line);font-size:16px;cursor:pointer}
+.shop input{width:22px;height:22px;accent-color:var(--pine);flex:none}
+.shop input:checked+span{text-decoration:line-through;opacity:.5}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.tools button{min-height:46px;border-radius:999px;padding:0 18px;font-weight:800;border:2px solid var(--pine);background:var(--pine);color:#fff}
+.tools button+button{background:none;color:var(--pine)}
+.msg{font-size:14px;color:#6b5444;font-weight:600}
+textarea{width:100%;min-height:160px;margin-top:10px;font:15px/1.4 Figtree,sans-serif;border-radius:12px;border:1px solid var(--line);padding:10px;background:#fff;color:var(--pi)}
+.tip{color:var(--mut);font-size:14px;text-align:center;margin:4px 0 28px}
+
+/* temporizadores */
+.dock{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 12px calc(8px);padding-top:max(8px,env(safe-area-inset-top));background:var(--bg2);color:#fff8ec;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.tm{display:flex;align-items:center;gap:10px;background:rgba(255,248,236,.14);border-radius:999px;padding:4px 4px 4px 14px;font-size:14px}
+.tm b{font-variant-numeric:tabular-nums;font-size:17px}
+.tm button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);font-size:18px;line-height:1}
+.tm.ring{background:var(--gold);color:var(--bg2);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.wheel{transition-duration:.9s}.tm.ring{animation:none}}
+@media (min-width:560px){.menu{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="dock" class="dock" hidden></div>
+
+<section id="vWheel" class="wrap">
+  <header class="top">
+    <p class="kick">23 de diciembre · cena para dos</p>
+    <h1>¿Qué cenamos?</h1>
+    <p class="lede">Cada casilla es un menú completo: plato, acompañamiento, ensalada y postre. Sin mariscos, sin pescado y sin palta.</p>
+  </header>
+  <div class="stage">
+    <div class="ptr"></div>
+    <div id="wheel" class="wheel"></div>
+    <button id="hub" class="hub" aria-label="Girar la ruleta">Girar</button>
+  </div>
+  <button id="spin" class="cta">Girar la ruleta</button>
+  <p class="note">Giros ilimitados. No se repite un menú hasta que hayan salido los 20.</p>
+  <div id="saved" class="saved" hidden></div>
+  <details class="all">
+    <summary>Ver los 20 menús</summary>
+    <div id="all" class="grid"></div>
+  </details>
+</section>
+
+<section id="vDish" class="wrap" hidden>
+  <div class="bar"><button class="back" data-go="vWheel">← Volver a la ruleta</button></div>
+  <article class="paper">
+    <div id="dArt" class="art"></div>
+    <div class="in">
+      <h2 id="dName"></h2>
+      <div id="dChips" class="chips"></div>
+      <dl id="dMenu" class="menu"></dl>
+      <h3>Ingredientes para dos</h3>
+      <p class="sub">Todo se hace con olla a presión y dos sartenes. Para hervir papas o arroz sirve una sartén honda con tapa.</p>
+      <div id="dIng" class="ing"></div>
+    </div>
+  </article>
+  <div class="acts">
+    <button id="again" class="b2">Girar otra vez</button>
+    <button id="pick" class="b1">¡Esta va!</button>
+  </div>
+</section>
+
+<section id="vCook" class="wrap" hidden>
+  <div class="bar"><button class="back" data-go="vWheel">← Cambiar menú</button></div>
+  <div class="head"><div id="cArt"></div><div><h2 id="cName"></h2><p id="cMeta"></p></div></div>
+  <div class="tabs" role="tablist">
+    <button id="tSteps" role="tab" aria-selected="true">Paso a paso</button>
+    <button id="tShop" role="tab" aria-selected="false">Lista de compras</button>
+  </div>
+  <div class="paper">
+    <ol id="steps" class="steps"></ol>
+    <div id="shop" class="shop" hidden></div>
+  </div>
+  <p class="tip">Toquen el número para marcar un paso como hecho. Para que la alarma suene, dejen esta página abierta en el celular con la pantalla encendida.</p>
+</section>
+
+<script>
+{
+const D=[
+{id:'plateada',sh:'Plateada',n:'Plateada a la olla con puré',t:'1 h 30 min',eq:'Olla a presión + sartén',lv:'Fácil',mm:'Plateada en su jugo',sd:'Puré de papas cremoso',sl:'Ensalada chilena',ds:'Duraznos con crema',
+a:{m:'slices',c:'#7a3a22',s:'#5a2414',sd:'pure',sal:['#d8402b','#efe7d2','#4f8a3a']},
+ing:{'Plateada':['600 g de plateada en un trozo','1 cebolla','1 zanahoria','2 dientes de ajo','1 taza de vino tinto','1 taza de caldo de carne (o agua + ½ cubo)','1 cda de pasta de tomate','½ cdta de orégano y ½ de comino','Aceite, sal y pimienta'],'Puré':['4 papas medianas','2 cdas de mantequilla','½ taza de leche caliente','Sal y una pizca de nuez moscada'],'Ensalada chilena':['2 tomates maduros','½ cebolla','Un puñado de cilantro','Aceite y sal'],'Postre':['1 tarro chico de duraznos en almíbar','½ caja de crema para batir (100 ml)','1 cda de azúcar flor']},
+st:[['Seca la plateada con papel, salpimiéntala y dórala por todos lados con un chorrito de aceite en la olla a presión destapada, a fuego alto.',8],['Saca la carne. En la misma olla sofríe la cebolla, la zanahoria y el ajo picados; agrega la pasta de tomate, el orégano y el comino.',5],['Vuelve la carne y agrega el vino y el caldo (deben cubrir la mitad de la carne). Tapa y cuenta el tiempo desde que la olla tome presión, a fuego bajo.',50],['Mientras: corta la cebolla de la ensalada en pluma muy fina y déjala en agua con sal para quitarle lo picante.',10],['Pela y corta las papas en cubos; cúbrelas con agua fría con sal en una sartén honda con tapa y cocínalas desde que hierva, hasta que se desarmen.',20],['Estila las papas y muélelas con la mantequilla, la leche caliente, sal y nuez moscada. Tapa para que no se enfríe.'],['Libera la presión como indica tu olla y abre. Saca la carne y reduce la salsa destapada hasta que espese.',8],['Ensalada: tomate pelado en gajos, la cebolla estilada, cilantro, aceite y sal. Corta la carne en láminas contra la fibra y báñala con la salsa.'],['Postre: bate la crema bien fría con el azúcar flor hasta que forme picos y sírvela sobre los duraznos.']]},
+{id:'mechada',sh:'Carne mechada',n:'Carne mechada con arroz graneado',t:'1 h 30 min',eq:'Olla a presión + sartén',lv:'Fácil',mm:'Posta negra mechada',sd:'Arroz graneado',sl:'Lechuga y pepino',ds:'Frutillas con crema',
+a:{m:'shred',c:'#7b3b20',s:'#8a3a1c',x:['pep'],sd:'rice',sx:'carrot',sal:['#7fbf4d','#a7d07a','#5f9a3a']},
+ing:{'Carne mechada':['600 g de posta negra','1 pimentón rojo','1 cebolla','1 zanahoria','2 dientes de ajo','1 tomate','½ taza de vino blanco','1 taza de caldo de carne','1 hoja de laurel, orégano, comino y paprika','Aceite, sal y pimienta'],'Arroz graneado':['1 taza de arroz grano largo','2 tazas de agua hirviendo','½ zanahoria rallada','1 diente de ajo','Aceite y sal'],'Ensalada':['½ lechuga costina','1 pepino','½ limón','Aceite y sal'],'Postre':['250 g de frutillas','½ caja de crema para batir','1 cda de azúcar']},
+st:[['Corta la posta en 2 o 3 trozos grandes, salpimienta y dóralos con aceite en la olla a presión destapada.',8],['Agrega cebolla, zanahoria, ajo y tomate picados, el laurel y las especias. Sofríe hasta que la cebolla esté blanda.',5],['Añade el vino y el caldo, tapa y cocina desde que tome presión, a fuego bajo.',50],['Mientras: en una sartén con aceite sofríe el arroz con el ajo y la zanahoria rallada, revolviendo, hasta que se vea nacarado.',3],['Agrega el agua hirviendo y sal, tapa y deja a fuego mínimo sin destapar. Luego apaga y deja reposar 5 minutos.',18],['Libera la presión y abre. Desmecha la carne con dos tenedores sobre una tabla.'],['Vuelve la carne a la salsa con el pimentón en tiras finas y cocina destapado hasta que el jugo se reduzca.',10],['Ensalada: lechuga en tiras y pepino en rodajas con limón, aceite y sal, justo antes de servir.'],['Postre: frutillas en mitades con el azúcar; bate la crema y sírvela encima.']]},
+{id:'osobuco',sh:'Osobuco',n:'Osobuco con polenta cremosa',t:'1 h 15 min',eq:'Olla a presión + 2 sartenes',lv:'Media',mm:'Osobuco al vino tinto',sd:'Polenta cremosa con queso',sl:'Rúcula y tomate cherry',ds:'Panqueques con manjar',
+a:{m:'osobuco',c:'#6e2e1c',s:'#9b3520',sd:'polenta',sal:['#4e8b35','#d63a2a','#6aa846']},
+ing:{'Osobuco':['2 osobucos de vacuno (unos 700 g)','2 cdas de harina','1 cebolla','1 zanahoria','1 rama de apio','2 dientes de ajo','1 taza de vino tinto','1 taza de tomate triturado','½ taza de caldo de carne','1 hoja de laurel y una ramita de romero','Aceite, sal y pimienta'],'Polenta cremosa':['½ taza de polenta (sémola de maíz)','2 tazas de leche, o mitad agua','3 cdas de queso rallado','1 cda de mantequilla','Sal'],'Ensalada':['1 bolsa de rúcula o lechuga','10 tomates cherry','Aceite, vinagre y sal'],'Postre: panqueques con manjar':['½ taza de harina','1 huevo','½ taza de leche','1 pizca de sal','Manjar a gusto','Azúcar flor para espolvorear']},
+st:[['Haz cortes pequeños en el borde de los osobucos para que no se curven. Salpimienta, pásalos por harina y dóralos en la olla a presión destapada.',8],['Sácalos y sofríe la cebolla, la zanahoria, el apio y el ajo picados finos.',5],['Vuelve los osobucos y agrega vino, tomate, caldo, laurel y romero. Tapa y cocina desde que tome presión.',35],['Mientras: bate harina, huevo, leche y sal para los panqueques. Haz 4 o 5 panqueques finos en la sartén apenas aceitada y guárdalos tapados.',15],['Libera la presión. Si la salsa está muy líquida, redúcela destapada unos minutos.',5],['Polenta: calienta la leche con sal en una sartén honda; cuando hierva, agrega la polenta en lluvia batiendo y cocina revolviendo.',5],['Apaga y suma la mantequilla y el queso. Sirve de inmediato, porque se endurece al enfriar.'],['Ensalada: rúcula, tomates cherry en mitades, aceite, vinagre y sal. Sirve el osobuco con su salsa sobre la polenta.'],['Postre: rellena los panqueques con manjar, enróllalos y espolvorea azúcar flor.']]},
+{id:'estofado',sh:'Estofado',n:'Estofado al vino tinto',t:'1 h + postre en frío',eq:'Olla a presión + 2 sartenes',lv:'Fácil',mm:'Estofado de vacuno con champiñones',sd:'Arroz blanco',sl:'Betarraga con cebollín',ds:'Mousse de chocolate',
+a:{m:'chunks',c:'#6a2f1d',s:'#6b2a18',x:['carrot','mush'],sd:'rice',sal:['#8e1f3e','#a3254a','#5b9a3d']},
+ing:{'Estofado':['500 g de posta rosada o tapapecho en cubos','150 g de champiñones','1 cebolla','2 zanahorias','2 dientes de ajo','1 taza de vino tinto','1 taza de caldo de carne','1 cda de harina','Tomillo y 1 hoja de laurel','Aceite, sal y pimienta'],'Arroz blanco':['1 taza de arroz','2 tazas de agua hirviendo','Aceite y sal'],'Ensalada de betarraga':['2 betarragas cocidas (vienen listas en el súper)','1 cebollín','Aceite, limón y sal'],'Postre: mousse de chocolate':['100 g de chocolate de leche o semiamargo','½ caja de crema para batir','Unas frutillas o frambuesas para decorar']},
+st:[['Postre primero, porque necesita frío: derrite el chocolate a baño maría (o a potencia baja en el microondas) y deja entibiar.'],['Bate la crema hasta que esté espesa, incorpora el chocolate con movimientos envolventes, reparte en dos vasos y al refri.',60],['Salpimienta la carne, pásala por la harina y dórala en tandas con aceite en la olla a presión destapada.',8],['Agrega la cebolla, el ajo y la zanahoria en rodajas; sofríe y luego vierte el vino, el caldo, el tomillo y el laurel. Tapa y cocina desde que tome presión.',25],['Mientras: sofríe el arroz 2 minutos en una sartén con aceite, agrega el agua hirviendo y sal, tapa y deja a fuego mínimo.',18],['Saltea los champiñones laminados en la otra sartén con un poco de aceite hasta dorar.',5],['Libera la presión, agrega los champiñones al estofado y deja hervir destapado para espesar.',5],['Ensalada: betarraga en cubos, cebollín picado, aceite, limón y sal.']]},
+{id:'costillar',sh:'Costillar BBQ',n:'Costillar BBQ con papas doradas',t:'1 h',eq:'Olla a presión + 2 sartenes',lv:'Fácil',mm:'Costillar de cerdo glaseado',sd:'Papas doradas al romero',sl:'Coleslaw de repollo',ds:'Helado con salsa de frambuesa',
+a:{m:'ribs',c:'#8a3018',s:'#6e1f10',sd:'potatoes',sal:['#f1ead2','#e88a2e','#f6f0dc']},
+ing:{'Costillar BBQ':['800 g de costillar de cerdo en trozos','1 cebolla','2 dientes de ajo','1 taza de agua','½ taza de salsa BBQ','1 cda de miel','1 cdta de paprika','Sal y pimienta'],'Papas doradas':['4 papas medianas','2 cdas de aceite','Romero o perejil','Sal'],'Coleslaw':['¼ de repollo blanco','1 zanahoria','2 cdas de mayonesa','1 cdta de vinagre','1 pizca de azúcar y sal'],'Postre':['Helado de vainilla','150 g de frambuesas congeladas','2 cdas de azúcar']},
+st:[['Frota el costillar con sal, pimienta y paprika. Ponlo en la olla a presión con la cebolla en trozos, el ajo y el agua. Tapa y cocina desde que tome presión.',30],['Mientras: repollo en tiras finísimas y zanahoria rallada con mayonesa, vinagre, azúcar y sal. Al refri para que se ablande.'],['Corta las papas en cubos con cáscara y cocínalas en una sartén con aceite y tapa, a fuego medio, moviendo cada tanto.',15],['Destapa las papas y sube el fuego para dorarlas; sal y romero al final.',8],['Libera la presión y saca el costillar. Mezcla la salsa BBQ con la miel.'],['En la otra sartén bien caliente, pinta el costillar con la salsa y dóralo por ambos lados hasta que caramelice.',6],['Postre: cocina las frambuesas con el azúcar en la sartén limpia hasta que se forme una salsa; enfría y sirve sobre el helado.',6]]},
+{id:'cerdo',sh:'Cerdo ciruelas',n:'Lomo de cerdo en salsa de ciruelas',t:'1 h + postre del día antes',eq:'Olla a presión + sartén',lv:'Fácil',mm:'Lomo de cerdo con ciruelas',sd:'Puré de camote',sl:'Hojas verdes, manzana y nueces',ds:'Mote con huesillo',
+a:{m:'medallions',c:'#c9936a',s:'#4a1a22',sd:'camote',sal:['#6fae45','#cbe08a','#8c5a2b']},
+ing:{'Lomo en salsa de ciruelas':['600 g de lomo de cerdo (centro) en un trozo','12 ciruelas secas sin carozo','1 cebolla','1 diente de ajo','½ taza de vino blanco','½ taza de jugo de naranja','½ taza de caldo','1 cda de mostaza','Romero, aceite, sal y pimienta'],'Puré de camote':['2 camotes medianos','1 cda de mantequilla','Sal y una pizca de canela'],'Ensalada':['Hojas verdes a gusto','1 manzana verde','Un puñado de nueces','Aceite, limón y sal'],'Postre: mote con huesillo':['4 huesillos','½ taza de mote de trigo cocido','3 cdas de azúcar o un trozo de chancaca','1 rama de canela']},
+st:[['El día antes: remoja los huesillos en 3 tazas de agua. Al día siguiente cocínalos en esa agua con el azúcar y la canela hasta que estén blandos, y enfríalos en el refri con el mote.',30],['Salpimienta el lomo y dóralo entero con aceite en la olla a presión destapada.',8],['Agrega la cebolla en pluma y el ajo; cuando estén blandos suma el vino, el jugo, el caldo, la mostaza, el romero y las ciruelas. Tapa y cocina desde que tome presión.',25],['Mientras: pela los camotes, córtalos en cubos y cuécelos en agua con sal en una sartén honda con tapa.',15],['Muele el camote con la mantequilla, sal y una pizca de canela.'],['Libera la presión, saca el lomo y deja que repose. Reduce la salsa destapada hasta que quede brillante.',6],['Ensalada: hojas, manzana en láminas finas, nueces, aceite, limón y sal. Corta el lomo en medallones y báñalo con la salsa y las ciruelas.']]},
+{id:'pavo',sh:'Pavo naranja',n:'Trutro de pavo a la naranja',t:'1 h 10 min',eq:'Olla a presión + 2 sartenes',lv:'Fácil',mm:'Trutro de pavo glaseado a la naranja',sd:'Arroz con almendras y pasas',sl:'Lechuga, apio y nueces',ds:'Pan de pascua y cola de mono',
+a:{m:'thigh',n:1,c:'#b8682e',s:'#e08a2a',sd:'rice',sx:'nuts',sal:['#9ccc65','#cfe5a0','#8c5a2b']},
+ing:{'Pavo a la naranja':['1 trutro de pavo (cerca de 1 kg)','2 naranjas (jugo y ralladura)','1 cebolla','2 dientes de ajo','½ taza de vino blanco','1 cda de miel','1 cdta de maicena','Romero, tomillo, aceite, sal y pimienta'],'Arroz navideño':['1 taza de arroz','2 tazas de agua hirviendo','2 cdas de almendras laminadas','2 cdas de pasas','Aceite y sal'],'Ensalada':['½ lechuga','2 ramas de apio','Un puñado de nueces','Aceite, limón y sal'],'Postre':['1 pan de pascua chico','1 botella chica de cola de mono (o leche fría con café, sin alcohol)']},
+st:[['Salpimienta el trutro y dóralo por todos lados con aceite en la olla a presión destapada.',8],['Agrega la cebolla y el ajo picados, el vino, el jugo de naranja, la ralladura y las hierbas. Tapa y cocina desde que tome presión.',35],['Mientras: tuesta las almendras en una sartén seca, moviendo, y resérvalas.',3],['En la misma sartén con aceite sofríe el arroz, agrega el agua hirviendo, las pasas y sal. Tapa a fuego mínimo y luego deja reposar 5 minutos.',18],['Libera la presión y saca el trutro. Disuelve la maicena en un poco de agua fría, agrégala a la salsa con la miel y hierve hasta espesar.',4],['Pinta el trutro con la salsa y, si quieres más color, dóralo 2 minutos por lado en la otra sartén.',4],['Ensalada: lechuga, apio en rodajas finas, nueces, aceite, limón y sal. Mezcla las almendras con el arroz.'],['Postre: rebanadas de pan de pascua con un vasito de cola de mono bien helado.']]},
+{id:'cerveza',sh:'Pollo cerveza',n:'Pollo a la cerveza',t:'1 h',eq:'Olla a presión + 2 sartenes',lv:'Media',mm:'Trutros de pollo a la cerveza',sd:'Papas al perejil',sl:'Choclo, porotos verdes y tomate',ds:'Leche nevada',
+a:{m:'thigh',n:2,c:'#c27a35',s:'#c98a3a',sd:'potround',sal:['#f2c230','#3f8f3a','#d8402b']},
+ing:{'Pollo a la cerveza':['4 trutros cortos de pollo','1 lata de cerveza rubia (350 ml)','1 cebolla','1 pimentón rojo','1 zanahoria','2 dientes de ajo','½ cubo de caldo','Orégano, paprika, aceite, sal y pimienta'],'Papas al perejil':['6 papas pequeñas o 3 medianas','1 cda de mantequilla','Perejil picado','Sal'],'Ensalada surtida':['1 taza de choclo (congelado o en tarro)','1 taza de porotos verdes','1 tomate','Aceite, limón y sal'],'Postre: leche nevada':['2 tazas de leche','2 huevos','4 cdas de azúcar','1 cda de maicena','Esencia de vainilla y canela en polvo']},
+st:[['Postre primero: separa claras y yemas. Bate las claras a nieve con 1 cda de azúcar. Calienta la leche con vainilla en una sartén honda y cuece cucharadas de clara 1 minuto por lado; sácalas a un plato.',10],['Bate las yemas con el resto del azúcar y la maicena, agrega la leche caliente de a poco y vuelve a fuego bajo revolviendo hasta que espese. Vierte en pocillos, pon las nieves encima, canela, y al refri.',8],['Dora los trutros salpimentados y con paprika en la olla a presión destapada.',8],['Agrega cebolla, pimentón, zanahoria y ajo en trozos, el caldo, el orégano y la cerveza. Tapa y cocina desde que tome presión.',15],['Mientras: cuece las papas con cáscara en agua con sal en una sartén honda con tapa.',20],['En la otra sartén cuece los porotos verdes cortados y el choclo en agua con sal, y enfríalos en agua fría.',6],['Libera la presión. Si quieres la salsa más espesa, hierve destapado unos minutos.',5],['Pasa las papas por mantequilla y perejil. Ensalada: porotos, choclo y tomate en cubos con aceite, limón y sal.']]},
+{id:'vetado',sh:'Lomo vetado',n:'Lomo vetado con mantequilla de ajo',t:'50 min',eq:'2 sartenes',lv:'Media',mm:'Lomo vetado sellado a la sartén',sd:'Papas rústicas al romero',sl:'Tomate, queso fresco y albahaca',ds:'Plátanos caramelizados con helado',
+a:{m:'steak',c:'#5d2a1a',sd:'potatoes',sal:['#d8402b','#fbf8ef','#3f8f3a']},
+ing:{'Lomo vetado':['2 bistecs de lomo vetado de 2 a 3 cm (unos 250 g cada uno)','2 cdas de mantequilla','3 dientes de ajo aplastados','Romero o tomillo fresco','Sal gruesa y pimienta','1 cda de aceite'],'Papas rústicas':['4 papas medianas con cáscara','2 cdas de aceite','1 ramita de romero','Sal'],'Ensalada':['2 tomates','100 g de queso fresco o quesillo','Hojas de albahaca','Aceite de oliva y sal'],'Postre':['2 plátanos','1 cda de mantequilla','2 cdas de azúcar rubia','Helado de vainilla']},
+st:[['Saca la carne del refri para que llegue a temperatura ambiente. Sécala con papel.',30],['Corta las papas en cubos y cocínalas en una sartén con aceite y tapa a fuego medio, moviendo cada tanto.',15],['Destapa, sube el fuego y dóralas con el romero; sal al final.',8],['Ensalada: tomate en rodajas intercalado con el queso, albahaca, aceite y sal.'],['Calienta la otra sartén a fuego alto con el aceite hasta que humee. Sala la carne y séllala sin moverla (punto medio con 2,5 cm de grosor).',4],['Da vuelta, agrega mantequilla, ajo y hierbas, y baña la carne con la mantequilla espumosa usando una cuchara.',4],['Deja reposar la carne en una tabla antes de cortarla; así no pierde jugo.',5],['Postre: en la sartén limpia derrite la mantequilla con el azúcar rubia, dora los plátanos en mitades 2 minutos por lado y sirve con helado.',4]]},
+{id:'saltado',sh:'Lomo saltado',n:'Lomo saltado',t:'45 min',eq:'Olla a presión (destapada) + 2 sartenes',lv:'Media',mm:'Lomo saltado con papas fritas',sd:'Arroz blanco',sl:'Pepino con limón',ds:'Copa de yogur, fruta y granola',
+a:{m:'strips',c:'#6d321e',s:'#5a2a16',x:['#c43a2a','#7a2b5a','#f0c35a'],g:1,sd:'fries',sal:['#a6cf7a','#dbeebf','#a6cf7a']},
+ing:{'Lomo saltado':['350 g de lomo liso o posta rosada en tiras','1 cebolla morada en gajos','2 tomates en gajos','2 dientes de ajo','2 cdas de salsa de soya','1 cda de vinagre','½ cdta de comino','Cilantro, aceite, sal y pimienta'],'Papas fritas y arroz':['2 papas grandes (o 300 g de papas congeladas)','Aceite para freír','1 taza de arroz','2 tazas de agua hirviendo'],'Ensalada':['1 pepino','½ limón','Sal y un poco de cilantro'],'Postre':['1 yogur natural o griego grande','1 taza de fruta picada (durazno, frutillas, kiwi)','4 cdas de granola','Miel']},
+st:[['Arroz: sofríelo 2 minutos con aceite en la olla a presión destapada, agrega el agua hirviendo y sal, tapa con una tapa normal o un plato y deja a fuego mínimo. Luego reposa.',18],['Corta las papas en bastones, sécalas bien y fríelas en tandas en una sartén con 2 cm de aceite hasta dorar. Escurre en papel y sala.',15],['Sazona la carne con sal, pimienta y comino. En la otra sartén muy caliente con aceite, saltéala en 2 tandas, solo hasta dorar.',4],['En la misma sartén saltea la cebolla y el ajo, que queden crujientes; vuelve la carne y agrega soya y vinagre.',2],['Suma el tomate, el cilantro y las papas fritas; mezcla 1 minuto y apaga.',1],['Ensalada: pepino en láminas finas con limón, sal y cilantro.'],['Postre: en vasos, capas de yogur, fruta y granola, con un hilo de miel.']]},
+{id:'champinon',sh:'Pollo champiñón',n:'Pollo al champiñón',t:'40 min + postre en frío',eq:'2 sartenes',lv:'Fácil',mm:'Pollo en salsa de champiñones',sd:'Arroz con choclo',sl:'Tomate con albahaca',ds:'Panna cotta con frutillas',
+a:{m:'breast',c:'#e0b072',s:'#efe0c0',x:['mush'],sd:'rice',sx:'corn',sal:['#d8402b','#3f8f3a']},
+ing:{'Pollo al champiñón':['2 pechugas de pollo deshuesadas','200 g de champiñones','½ cebolla','2 dientes de ajo','½ taza de vino blanco','½ caja de crema (100 ml)','½ cubo de caldo de pollo','Perejil, aceite, sal y pimienta'],'Arroz con choclo':['1 taza de arroz','2 tazas de agua hirviendo','½ taza de choclo','Aceite y sal'],'Ensalada':['2 tomates','Hojas de albahaca o cebollín','Aceite y sal'],'Postre: panna cotta':['1 caja de crema (200 ml)','½ taza de leche','3 cdas de azúcar','1 sobre de gelatina sin sabor (7 g)','Esencia de vainilla','150 g de frutillas y 1 cda de azúcar para la salsa']},
+st:[['Postre temprano: hidrata la gelatina en 3 cdas de agua fría. Calienta la crema, la leche, el azúcar y la vainilla sin que hierva, apaga y disuelve la gelatina. Reparte en 2 vasos y refrigera al menos 3 horas.',5],['Abre las pechugas en filetes parejos, salpimienta y dóralas en una sartén con aceite. Sácalas.',8],['En la misma sartén sofríe la cebolla y el ajo, agrega los champiñones laminados y dóralos.',6],['Agrega el vino y raspa el fondo; suma el caldo, la crema y el pollo. Cocina a fuego bajo con tapa.',10],['Mientras: en la otra sartén sofríe el arroz con aceite, suma el agua hirviendo, el choclo y sal; tapa a fuego mínimo.',18],['Ensalada: tomate en gajos con albahaca, aceite y sal. Termina el pollo con perejil.'],['Salsa del postre: aplasta las frutillas con el azúcar y cocínalas en la sartén limpia hasta espesar; enfría y sirve sobre la panna cotta.',5]]},
+{id:'rellena',sh:'Pechuga rellena',n:'Pechuga rellena de jamón y queso',t:'50 min + postre en frío',eq:'Olla a presión (destapada) + sartén',lv:'Media',mm:'Rollos de pollo con jamón y queso',sd:'Puré con queso',sl:'Lechuga, cherry y pepino',ds:'Cheesecake en vaso',
+a:{m:'roll',c:'#d9a45e',s:'#c9883e',sd:'pure',sal:['#7fbf4d','#d8402b','#a7d07a']},
+ing:{'Pechuga rellena':['2 pechugas de pollo deshuesadas','4 láminas de jamón','4 láminas de queso mantecoso','2 cdas de harina','½ taza de caldo de pollo o vino blanco','Mondadientes, aceite, sal y pimienta'],'Puré con queso':['4 papas medianas','2 cdas de mantequilla','½ taza de leche caliente','3 cdas de queso rallado','Sal'],'Ensalada':['½ lechuga','10 tomates cherry','1 pepino','Aceite, limón y sal'],'Postre: cheesecake en vaso':['6 galletas de vino o María','1 cda de mantequilla derretida','100 g de queso crema','3 cdas de leche condensada','½ caja de crema para batir','2 cdas de mermelada de frambuesa']},
+st:[['Postre: muele las galletas con la mantequilla y ponlas en el fondo de 2 vasos. Bate el queso crema con la leche condensada, incorpora la crema batida, rellena y termina con mermelada. Al refri.',60],['Abre cada pechuga en libro y aplánala con el fondo de una sartén. Salpimienta, pon jamón y queso, enrolla y fija con mondadientes.'],['Pasa los rollos por harina y dóralos en una sartén con aceite por todos lados.',6],['Agrega el caldo, tapa y cocina a fuego bajo, dando vuelta a la mitad.',18],['Mientras: cuece las papas en cubos en agua con sal en la olla a presión destapada.',20],['Muele las papas con mantequilla, leche caliente, queso y sal.'],['Saca los mondadientes, corta los rollos en medallones y báñalos con el jugo de la sartén. Ensalada: lechuga, cherry, pepino, limón, aceite y sal.']]},
+{id:'chuletas',sh:'Chuletas',n:'Chuletas de cerdo con manzana',t:'40 min',eq:'Olla a presión (destapada) + sartén',lv:'Fácil',mm:'Chuletas con manzana caramelizada',sd:'Puré de papa y zapallo',sl:'Repollo morado al limón',ds:'Helado con manjar y nueces',
+a:{m:'chop',c:'#c98d5e',s:'#b5762f',sd:'camote',sal:['#7a2a63','#8e3678','#6a2257']},
+ing:{'Chuletas con manzana':['2 chuletas de cerdo centro de 2 cm','1 manzana verde','½ cebolla','1 cda de mantequilla','1 cda de azúcar rubia','½ taza de jugo de manzana o caldo','1 cdta de mostaza','Tomillo, aceite, sal y pimienta'],'Puré de papa y zapallo':['2 papas','1 trozo de zapallo camote (250 g)','1 cda de mantequilla','Sal y pimienta'],'Ensalada':['¼ de repollo morado','½ limón','Aceite y sal'],'Postre':['Helado de vainilla o lúcuma','3 cdas de manjar','Un puñado de nueces picadas']},
+st:[['Ensalada primero: repollo morado en tiras finísimas con sal y limón; déjalo reposar para que se ablande.'],['Cuece las papas y el zapallo en cubos en agua con sal, en la olla a presión destapada, hasta que estén blandos.',20],['Haz unos cortes en la grasa de las chuletas para que no se curven, salpimienta y dóralas en una sartén con aceite a fuego medio-alto.',5],['Da vuelta y cocina por el otro lado hasta que estén cocidas pero jugosas. Sácalas y tápalas.',5],['En la misma sartén derrite la mantequilla y saltea la cebolla y la manzana en gajos con el azúcar y el tomillo hasta caramelizar.',6],['Agrega el jugo y la mostaza, reduce y vuelve las chuletas para bañarlas.',3],['Muele las papas y el zapallo con mantequilla, sal y pimienta. Agrega aceite a la ensalada.'],['Postre: helado con manjar tibio y nueces.']]},
+{id:'mielmostaza',sh:'Pollo miel',n:'Pollo a la mostaza y miel',t:'40 min',eq:'Olla a presión (destapada) + 2 sartenes',lv:'Fácil',mm:'Pollo glaseado con mostaza y miel',sd:'Papitas salteadas con ciboulette',sl:'Choclo, tomate y cebolla morada',ds:'Frutillas con chocolate',
+a:{m:'breast',c:'#d8a14a',s:'#e3b23c',sd:'potround',sal:['#f2c230','#d8402b','#7a2b5a']},
+ing:{'Pollo mostaza y miel':['4 trutros de pollo deshuesados (o 2 pechugas)','2 cdas de mostaza','2 cdas de miel','1 cda de salsa de soya','1 diente de ajo rallado','½ taza de caldo de pollo','Aceite, sal y pimienta'],'Papas salteadas':['400 g de papas pequeñas (papas mini o chilotas)','1 cda de mantequilla','Ciboulette o cebollín picado','Sal'],'Ensalada':['1 taza de choclo','2 tomates','¼ de cebolla morada','Aceite, limón y sal'],'Postre':['250 g de frutillas','80 g de chocolate','1 cdta de aceite']},
+st:[['Cuece las papas enteras con cáscara en agua con sal, en la olla a presión destapada, hasta que estén tiernas. Estila.',18],['Mientras: mezcla mostaza, miel, soya y ajo. Salpimienta el pollo y dóralo en una sartén con aceite.',8],['Da vuelta, agrega la mezcla y el caldo, tapa y cocina a fuego bajo hasta que la salsa esté brillante.',12],['En la otra sartén dora las papas apenas aplastadas con mantequilla; termina con ciboulette y sal.',6],['Ensalada: choclo, tomate en cubos, cebolla morada fina, aceite, limón y sal.'],['Postre: derrite el chocolate con el aceite a baño maría, baña las frutillas y déjalas sobre papel en el refri hasta que endurezca.',20]]},
+{id:'teriyaki',sh:'Teriyaki',n:'Pollo teriyaki con arroz',t:'35 min',eq:'2 sartenes',lv:'Fácil',mm:'Pollo teriyaki con sésamo',sd:'Arroz blanco',sl:'Pepino y zanahoria agridulce',ds:'Piña dorada con helado',
+a:{m:'chunks',c:'#7a3d1a',s:'#4a230f',x:['sesame'],sd:'rice',sal:['#9fd17a','#f08a2e','#dff0c8']},
+ing:{'Pollo teriyaki':['2 pechugas de pollo en cubos','4 cdas de salsa de soya','2 cdas de azúcar rubia o miel','1 cda de vinagre de arroz o de manzana','1 cdta de jengibre rallado','1 diente de ajo','1 cdta de maicena','Semillas de sésamo y cebollín'],'Arroz':['1 taza de arroz','2 tazas de agua hirviendo','Sal'],'Ensalada':['1 pepino','1 zanahoria','1 cda de vinagre','1 cdta de azúcar','Sal y sésamo'],'Postre':['4 rodajas de piña natural o en conserva','1 cda de mantequilla','1 cda de azúcar rubia','Canela y helado']},
+st:[['Arroz: sofríelo en una sartén, agrega el agua hirviendo y sal, tapa a fuego mínimo y luego deja reposar 5 minutos.',18],['Ensalada: pepino y zanahoria en láminas o tiras finas con vinagre, azúcar y sal. Al refri.'],['Mezcla la soya, el azúcar, el vinagre, el jengibre, el ajo, la maicena y 3 cdas de agua.'],['Dora el pollo en la otra sartén muy caliente con un poco de aceite.',6],['Agrega la salsa y revuelve hasta que espese y brille.',2],['Sirve sobre el arroz con sésamo y cebollín.'],['Postre: dora la piña en mantequilla con azúcar y canela, 2 minutos por lado, y sírvela con helado.',4]]},
+{id:'fajitas',sh:'Fajitas',n:'Fajitas de pollo',t:'40 min',eq:'2 sartenes',lv:'Fácil',mm:'Fajitas de pollo y pimentones',sd:'Tortillas, pico de gallo y crema',sl:'Porotos negros con choclo',ds:'Macedonia de verano',
+a:{m:'strips',c:'#d29a5a',x:['#d63a2a','#4f9a35','#ece0c4'],sd:'tortillas',sal:['#2a2230','#f2c230','#d8402b']},
+ing:{'Fajitas de pollo':['2 pechugas de pollo en tiras','1 pimentón rojo','1 pimentón verde','1 cebolla','1 cdta de comino','1 cdta de paprika','½ cdta de ajo en polvo','½ limón','6 tortillas de trigo','Aceite y sal'],'Pico de gallo y extras':['2 tomates','½ cebolla','Cilantro','1 limón','Crema ácida o crema espesa','Queso rallado'],'Ensalada':['1 tarro chico de porotos negros','1 taza de choclo','Aceite, limón, comino y sal'],'Postre: macedonia':['1 durazno','1 trozo de sandía y otro de melón','6 frutillas','Jugo de 1 naranja','1 cda de azúcar (opcional)']},
+st:[['Mezcla el pollo con comino, paprika, ajo en polvo, sal, limón y un chorrito de aceite. Deja reposar.',15],['Pico de gallo: tomate, cebolla y cilantro picados finos con limón y sal.'],['Ensalada: porotos negros enjuagados, choclo, aceite, limón, comino y sal.'],['Postre: pica la fruta en cubos, mézclala con el jugo de naranja y al refri.'],['Dora el pollo en una sartén muy caliente, en tandas para que no se cueza al vapor. Sácalo.',6],['En la misma sartén saltea los pimentones y la cebolla en tiras, que queden un poco crujientes; vuelve el pollo.',5],['Calienta las tortillas en la otra sartén seca, unos segundos por lado. A armar: tortilla, pollo, pico de gallo, crema y queso.']]},
+{id:'albondigas',sh:'Albóndigas',n:'Spaghetti con albóndigas',t:'50 min + postre en frío',eq:'Olla a presión (destapada) + sartén',lv:'Media',mm:'Albóndigas en salsa de tomate',sd:'Spaghetti con queso rallado',sl:'Lechuga y pepino',ds:'Tiramisú rápido en vaso',
+a:{m:'spaghetti',c:'#7a3a22',s:'#c63322',sd:'none',sal:['#7fbf4d','#a7d07a','#dff0c8']},
+ing:{'Albóndigas en salsa':['300 g de carne molida','1 huevo','3 cdas de pan rallado','½ cebolla rallada','1 diente de ajo','Perejil, sal y pimienta','400 g de tomate triturado','½ cebolla y 1 diente de ajo para la salsa','Orégano, albahaca y 1 pizca de azúcar'],'Spaghetti':['200 g de spaghetti','Sal','Queso rallado para servir'],'Ensalada':['½ lechuga','1 pepino','Aceite, limón y sal'],'Postre: tiramisú rápido':['8 bizcochos de champaña','1 taza de café fuerte frío','100 g de queso crema','½ caja de crema para batir','3 cdas de azúcar','Cacao amargo']},
+st:[['Postre: bate el queso crema, la crema y el azúcar hasta que esté espeso. En 2 vasos alterna bizcochos mojados en café y crema; termina con cacao. Al refri.',60],['Mezcla la carne con huevo, pan rallado, cebolla, ajo, perejil, sal y pimienta. Forma 12 albóndigas.'],['Dóralas en una sartén con aceite, moviéndolas para que queden parejas. Sácalas.',6],['En la misma sartén sofríe la cebolla y el ajo, agrega el tomate, orégano, azúcar y sal. Vuelve las albóndigas, tapa y cocina a fuego bajo.',15],['Mientras: cuece el spaghetti en abundante agua con sal en la olla a presión destapada, según el paquete.',10],['Ensalada: lechuga, pepino, aceite, limón y sal. Sirve el spaghetti con las albóndigas, salsa, albahaca y queso.']]},
+{id:'alfredo',sh:'Alfredo',n:'Fettuccine Alfredo con pollo',t:'35 min',eq:'Olla a presión (destapada) + 2 sartenes',lv:'Fácil',mm:'Fettuccine Alfredo con pollo',sd:'Pan de ajo',sl:'Rúcula y tomate cherry',ds:'Yogur griego con duraznos y miel',
+a:{m:'fettuccine',c:'#ecd08a',s:'#f6ecd4',sd:'bread',sal:['#4e8b35','#d63a2a']},
+ing:{'Fettuccine Alfredo':['200 g de fettuccine','1 pechuga de pollo','1 caja de crema (200 ml)','2 cdas de mantequilla','60 g de queso parmesano o reggianito rallado','1 diente de ajo','Nuez moscada, perejil, sal y pimienta'],'Pan de ajo':['4 rebanadas de marraqueta o baguette','1 cda de mantequilla','1 diente de ajo','Perejil'],'Ensalada':['1 bolsa de rúcula o lechuga','10 tomates cherry','Aceite, vinagre y sal'],'Postre':['2 duraznos','1 yogur griego','2 cdas de miel','Un puñado de nueces o granola']},
+st:[['Pon a hervir abundante agua con sal en la olla a presión destapada.'],['Corta la pechuga en tiras, salpimienta y dórala en una sartén con un poco de aceite. Sácala.',8],['Cuece el fettuccine según el paquete. Guarda media taza del agua de cocción.',10],['En la sartén del pollo derrite la mantequilla con el ajo, agrega la crema y deja hervir suave.',3],['Apaga, agrega el queso y la nuez moscada, y luego la pasta y el pollo. Si queda muy espeso, suma agua de cocción.'],['Pan de ajo: unta el pan con mantequilla, ajo y perejil y dóralo en la otra sartén.',3],['Ensalada: rúcula, tomates cherry, aceite, vinagre y sal.'],['Postre: duraznos en cubos sobre yogur griego con miel y nueces.']]},
+{id:'risotto',sh:'Risotto',n:'Risotto de champiñones',t:'50 min',eq:'Olla a presión (destapada) + 2 sartenes',lv:'Media',mm:'Risotto cremoso de champiñones',sd:'Pollo a la plancha con limón',sl:'Rúcula y tomate cherry',ds:'Peras al vino tinto',
+a:{m:'risotto',c:'#efdcae',sd:'grill',sal:['#4e8b35','#d63a2a']},
+ing:{'Risotto':['1 taza de arroz arborio','250 g de champiñones','½ cebolla','1 diente de ajo','½ taza de vino blanco','4 tazas de caldo caliente','2 cdas de mantequilla','50 g de queso parmesano o reggianito'],'Pollo a la plancha':['1 pechuga de pollo','½ limón','Orégano, aceite, sal y pimienta'],'Ensalada':['1 bolsa de rúcula','10 tomates cherry','Aceite de oliva y sal'],'Postre: peras al vino':['2 peras firmes','1 taza de vino tinto','3 cdas de azúcar','1 rama de canela y 2 clavos de olor']},
+st:[['Postre: pela las peras y cocínalas en la olla a presión destapada con el vino, el azúcar, la canela y los clavos, a fuego bajo y dándolas vuelta. Luego reduce el almíbar y enfría.',25],['Abre la pechuga en 2 filetes y sazónala con limón, orégano, sal y pimienta.'],['Saltea los champiñones laminados en una sartén con un poco de mantequilla hasta dorar. Reserva.',5],['En la sartén más honda sofríe la cebolla y el ajo, agrega el arroz y revuelve.',2],['Agrega el vino y, cuando se evapore, el caldo caliente de a un cucharón, revolviendo y esperando que se absorba antes del siguiente.',18],['Mientras el risotto avanza, cocina el pollo en la otra sartén con un poco de aceite, 4 a 5 minutos por lado.',10],['Apaga el risotto, agrega los champiñones, la mantequilla y el queso; tapa 2 minutos. Ensalada: rúcula, cherry, aceite y sal.',2]]},
+{id:'curry',sh:'Curry',n:'Pollo al curry suave',t:'40 min',eq:'2 sartenes',lv:'Fácil',mm:'Pollo al curry con leche de coco',sd:'Arroz con pasas',sl:'Pepino con yogur y menta',ds:'Fruta helada con limón y menta',
+a:{m:'curry',c:'#f3dcb2',s:'#e3a43a',sd:'rice',sx:'raisin',sal:['#cfe8b0','#f6f6ee','#6aa846']},
+ing:{'Pollo al curry':['2 pechugas de pollo en cubos','1 cebolla','2 dientes de ajo','1 cdta de jengibre rallado','1½ cda de curry en polvo','1 tomate','1 tarro de leche de coco (400 ml) o ½ caja de crema','½ cubo de caldo','Cilantro, aceite y sal'],'Arroz con pasas':['1 taza de arroz','2 tazas de agua hirviendo','2 cdas de pasas','Sal'],'Ensalada':['1 pepino','1 yogur natural sin azúcar','Menta o cilantro','Sal y limón'],'Postre':['2 duraznos o 1 mango','Jugo de ½ limón','1 cda de azúcar flor','Hojas de menta']},
+st:[['Arroz: sofríelo en una sartén, agrega el agua hirviendo, las pasas y sal, tapa a fuego mínimo y luego deja reposar.',18],['Sofríe la cebolla picada en la otra sartén; agrega el ajo, el jengibre y el curry y revuelve hasta que perfume.',6],['Agrega el pollo y dóralo; suma el tomate picado.',5],['Vierte la leche de coco y el caldo, y cocina a fuego bajo hasta que espese. Termina con cilantro.',12],['Ensalada: pepino rallado y estrujado con yogur, menta, limón y sal.'],['Postre: fruta en cubos con limón, azúcar flor y menta, bien helada.']]}
+];
+
+/* ---------- ilustraciones ---------- */
+const f=n=>Math.round(n*10)/10;
+const sd=(h,p)=>{const n=parseInt(h.slice(1),16),t=p<0?0:255,a=Math.abs(p);const m=v=>Math.round(v+(t-v)*a);return `rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`};
+const rng=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}};
+const pt=(R,cx,cy,rx,ry)=>{const a=R()*6.283,d=Math.sqrt(R());return[f(cx+Math.cos(a)*rx*d),f(cy+Math.sin(a)*ry*d)]};
+const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const shd=(x,y,rx,ry)=>`<ellipse cx="${x+3}" cy="${y+4}" rx="${rx}" ry="${ry}" fill="#000" opacity=".16"/>`;
+const pool=(c,rx=44,ry=31)=>c?`<ellipse cx="80" cy="114" rx="${rx}" ry="${ry}" fill="${c}"/><ellipse cx="72" cy="106" rx="${rx*.6}" ry="${ry*.5}" fill="${sd(c,.15)}" opacity=".5"/>`:'';
+const dots=(R,n,cx,cy,rx,ry,col,r=1.6)=>rep(n,()=>{const[x,y]=pt(R,cx,cy,rx,ry);return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`});
+const mush=(R,n,cx,cy,rx,ry)=>rep(n,()=>{const[x,y]=pt(R,cx,cy,rx,ry);return `<path d="M${x-6} ${y}a6 5 0 0 1 12 0z" fill="#b88a62"/><rect x="${x-2}" y="${y}" width="4" height="5" rx="1.5" fill="#efe1c6"/>`});
+const M={
+ slices:(a)=>pool(a.s)+rep(4,i=>{const x=46+i*13,y=90+i*5;return `<g transform="rotate(-22 ${x+11} ${y+17})"><rect x="${x+3}" y="${y+4}" width="22" height="34" rx="7" fill="#000" opacity=".15"/><rect x="${x}" y="${y}" width="22" height="34" rx="7" fill="${sd(a.c,-.25)}"/><rect x="${x+2.5}" y="${y+2.5}" width="17" height="29" rx="5.5" fill="${a.c}"/><rect x="${x+6}" y="${y+6}" width="10" height="20" rx="4" fill="${sd(a.c,.15)}"/></g>`})+`<path d="M52 106q14-9 28 0t28-2" stroke="${a.s}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>`,
+ shred:(a,R)=>pool(a.s)+rep(38,i=>{const[x,y]=pt(R,80,112,33,21),dx=f((R()-.5)*20),dy=f((R()-.5)*10);return `<path d="M${x} ${y}q${f(dx/2)} ${f(dy-6)} ${dx} ${dy}" stroke="${[a.c,sd(a.c,.2),sd(a.c,-.22)][i%3]}" stroke-width="3.4" stroke-linecap="round" fill="none"/>`})+rep(7,()=>{const[x,y]=pt(R,80,112,28,18);return `<path d="M${x} ${y}q5 -4 ${f(8+R()*6)} 0" stroke="#d2382a" stroke-width="3" stroke-linecap="round" fill="none"/>`}),
+ osobuco:(a,R)=>pool(a.s)+shd(80,110,38,29)+`<ellipse cx="80" cy="111" rx="38" ry="29" fill="${sd(a.c,-.25)}"/><ellipse cx="80" cy="109" rx="35" ry="26" fill="${a.c}"/><path d="M52 100q12-14 30-12" stroke="${sd(a.c,.25)}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="85" cy="112" r="11" fill="#efe3c6" stroke="#c9b48b" stroke-width="2"/><circle cx="85" cy="112" r="6" fill="#c58f5d"/>`+dots(R,6,80,120,40,20,'#d24a2c',2.6),
+ chunks:(a,R)=>pool(a.s)+rep(9,()=>{const[x,y]=pt(R,80,110,28,18),s=f(13+R()*5),r=f(R()*80);return `<g transform="rotate(${r} ${x} ${y})"><rect x="${f(x-s/2+2)}" y="${f(y-s/2+3)}" width="${s}" height="${f(s*.85)}" rx="4" fill="#000" opacity=".16"/><rect x="${f(x-s/2)}" y="${f(y-s/2)}" width="${s}" height="${f(s*.85)}" rx="4" fill="${a.c}"/><rect x="${f(x-s/2+2)}" y="${f(y-s/2+2)}" width="${f(s*.5)}" height="3" rx="1.5" fill="${sd(a.c,.3)}"/></g>`})+((a.x||[]).includes('carrot')?rep(5,()=>{const[x,y]=pt(R,80,112,32,20);return `<circle cx="${x}" cy="${y}" r="5" fill="#e3712a"/><circle cx="${x}" cy="${y}" r="2.6" fill="#f39a4f"/>`}):'')+((a.x||[]).includes('mush')?mush(R,4,80,112,30,18):'')+((a.x||[]).includes('sesame')?rep(18,()=>{const[x,y]=pt(R,80,110,30,20);return `<ellipse cx="${x}" cy="${y}" rx="1.7" ry="1" fill="#fbf3df"/>`})+rep(6,()=>{const[x,y]=pt(R,80,110,30,20);return `<circle cx="${x}" cy="${y}" r="2" fill="#5aa046"/>`}):''),
+ ribs:(a)=>pool(a.s)+`<g transform="rotate(-16 80 110)">`+rep(3,i=>{const x=55+i*17,y=84;return `<rect x="${x+3}" y="${y+4}" width="17" height="54" rx="8" fill="#000" opacity=".16"/><rect x="${x+5.5}" y="${y-9}" width="6" height="14" rx="3" fill="#efe3c6"/><rect x="${x}" y="${y}" width="17" height="54" rx="8" fill="${a.c}"/><rect x="${x+3}" y="${y+6}" width="4.5" height="40" rx="2.2" fill="${sd(a.c,.3)}" opacity=".6"/><path d="M${x+4} ${y+18}h9M${x+4} ${y+30}h9" stroke="${sd(a.c,-.4)}" stroke-width="2" stroke-linecap="round"/>`})+`</g>`,
+ medallions:(a,R)=>pool(a.s)+[[60,102],[86,97],[68,126],[96,121]].map(([x,y])=>shd(x,y,14,14)+`<circle cx="${x}" cy="${y}" r="14" fill="${sd(a.c,-.3)}"/><circle cx="${x}" cy="${y}" r="12.5" fill="${a.c}"/><circle cx="${x-1}" cy="${y-1}" r="8" fill="${sd(a.c,.32)}"/>`).join('')+rep(6,()=>{const[x,y]=pt(R,80,114,38,24);return `<ellipse cx="${x}" cy="${y}" rx="5" ry="3.6" fill="#3b1622"/><ellipse cx="${x-1.5}" cy="${y-1.2}" rx="1.6" ry="1" fill="#7a4a5a"/>`}),
+ thigh:(a)=>pool(a.s)+(a.n>1?[[66,100,-28],[86,124,-8]]:[[74,110,-22]]).map(([x,y,r])=>{const k=a.n>1?.85:1.15;return `<g transform="rotate(${r} ${x} ${y}) translate(${x} ${y}) scale(${k})"><ellipse cx="3" cy="4" rx="26" ry="18" fill="#000" opacity=".16"/><rect x="20" y="-3" width="18" height="6" rx="3" fill="#f1e6cc"/><circle cx="38" cy="-3.5" r="3.6" fill="#f1e6cc"/><circle cx="38" cy="3.5" r="3.6" fill="#f1e6cc"/><ellipse rx="26" ry="18" fill="${sd(a.c,-.25)}"/><ellipse cx="-1" cy="-1" rx="24" ry="16" fill="${a.c}"/><ellipse cx="-8" cy="-7" rx="10" ry="5" fill="${sd(a.c,.3)}" opacity=".7"/></g>`}).join(''),
+ steak:(a,R)=>rep(5,i=>{const x=48+i*11,y=90+i*3;return `<g transform="rotate(-18 ${x+6} ${y+20})"><rect x="${x+3}" y="${y+4}" width="12" height="40" rx="4" fill="#000" opacity=".16"/><rect x="${x}" y="${y}" width="12" height="40" rx="4" fill="${a.c}"/><rect x="${x+2}" y="${y+2.5}" width="8" height="35" rx="3" fill="#c4545c"/><rect x="${x+3.5}" y="${y+8}" width="5" height="22" rx="2.5" fill="#d9747a"/></g>`})+`<ellipse cx="54" cy="134" rx="5" ry="3.5" fill="#f3ead2"/><ellipse cx="62" cy="138" rx="4" ry="3" fill="#f3ead2"/><path d="M98 132q8-6 18-4" stroke="#3f6e35" stroke-width="2" fill="none"/>`+rep(6,i=>`<ellipse cx="${100+i*3}" cy="${f(130-i*.8+(i%2?3:-3))}" rx="3" ry="1.2" fill="#4f8a3a" transform="rotate(${i%2?30:-30} ${100+i*3} ${130-i*.8})"/>`),
+ strips:(a,R)=>pool(a.s)+rep(26,i=>{const[x,y]=pt(R,80,112,30,20),r=f(R()*180),cols=[a.c,a.c,a.c,...(a.x||[])];const c=cols[i%cols.length];return `<rect x="${f(x-11)}" y="${f(y-3)}" width="22" height="6" rx="3" fill="${c}" stroke="${sd(c.startsWith('#')?c:'#888888',-.25)}" stroke-width=".8" transform="rotate(${r} ${x} ${y})"/>`})+(a.g?dots(R,10,80,112,32,20,'#4f9a35',2.2):''),
+ breast:(a,R)=>pool(a.s)+rep(3,i=>{const x=64+i*14,y=100+i*8;return `<g transform="rotate(-24 ${x} ${y})">${shd(x,y,28,11)}<ellipse cx="${x}" cy="${y}" rx="28" ry="11" fill="${sd(a.c,-.2)}"/><ellipse cx="${x}" cy="${y-1}" rx="26" ry="9" fill="${a.c}"/><ellipse cx="${x-6}" cy="${y-4}" rx="12" ry="2.6" fill="${sd(a.c,.35)}" opacity=".7"/></g>`})+((a.x||[]).includes('mush')?mush(R,5,80,114,34,20):'')+dots(R,8,80,112,34,22,'#3f8f3a',1.8),
+ roll:(a)=>pool(a.s)+[[60,104],[90,100],[76,128]].map(([x,y])=>shd(x,y,15,15)+`<circle cx="${x}" cy="${y}" r="15" fill="${sd(a.c,-.25)}"/><circle cx="${x}" cy="${y}" r="13.5" fill="${a.c}"/><circle cx="${x}" cy="${y}" r="10" fill="#f2c3b8"/><circle cx="${x}" cy="${y}" r="7" fill="#f6d76a"/><circle cx="${x+1}" cy="${y}" r="3.4" fill="#f2c3b8"/>`).join(''),
+ chop:(a)=>pool(a.s)+`<g>${shd(78,110,38,26)}<path d="M44 110c0-18 18-30 40-28s34 14 32 30-18 28-40 26-32-10-32-28z" fill="${sd(a.c,-.25)}"/><path d="M47 109c0-16 17-25 37-24s30 12 29 27-17 24-37 23-29-10-29-26z" fill="${a.c}"/><path d="M52 98q18-12 44-6" stroke="#f3e2c0" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="104" y="96" width="22" height="7" rx="3.5" fill="#efe3c6" transform="rotate(20 104 96)"/></g>`+[[58,132],[74,138],[92,134]].map(([x,y])=>`<path d="M${x} ${y}a9 6 0 0 0 16 0a9 3.5 0 0 1 -16 0z" fill="#ead97a" stroke="#8fb83c" stroke-width="1.6"/>`).join(''),
+ spaghetti:(a,R)=>`<ellipse cx="100" cy="108" rx="58" ry="40" fill="#e8c770" opacity=".5"/>`+rep(30,()=>{const rx=f(14+R()*40),ry=f(10+R()*26),r=f(R()*180),cx=f(100+(R()-.5)*14),cy=f(106+(R()-.5)*10);return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${cx} ${cy})" fill="none" stroke="${R()>.5?'#efcf7e':'#e2bb62'}" stroke-width="2.6"/>`})+`<ellipse cx="100" cy="104" rx="34" ry="22" fill="${a.s}"/><ellipse cx="94" cy="98" rx="18" ry="8" fill="${sd(a.s,.2)}" opacity=".6"/>`+[[86,100],[108,96],[98,112],[118,110],[80,114]].map(([x,y])=>shd(x,y,9,9)+`<circle cx="${x}" cy="${y}" r="9" fill="${a.c}"/><circle cx="${x-3}" cy="${y-3}" r="3" fill="${sd(a.c,.3)}"/>`).join('')+`<ellipse cx="104" cy="88" rx="7" ry="3.5" fill="#3f8f3a" transform="rotate(-30 104 88)"/><ellipse cx="111" cy="90" rx="6" ry="3" fill="#4f9a35" transform="rotate(30 111 90)"/>`+dots(R,14,100,104,34,20,'#fbf3df',1.3),
+ fettuccine:(a,R)=>rep(20,()=>{const rx=f(12+R()*30),ry=f(8+R()*20),r=f(R()*180),cx=f(82+(R()-.5)*12),cy=f(110+(R()-.5)*10);return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${cx} ${cy})" fill="none" stroke="${R()>.5?a.c:sd(a.c,-.1)}" stroke-width="5.5"/>`})+`<ellipse cx="82" cy="110" rx="30" ry="20" fill="${a.s}" opacity=".6"/>`+rep(7,()=>{const[x,y]=pt(R,82,108,26,16),r=f(R()*180);return `<rect x="${f(x-8)}" y="${f(y-3)}" width="16" height="6" rx="3" fill="#d39a52" transform="rotate(${r} ${x} ${y})"/>`})+dots(R,14,82,108,30,20,'#3f8f3a',1.6),
+ risotto:(a,R)=>shd(80,112,40,30)+`<ellipse cx="80" cy="112" rx="40" ry="30" fill="${sd(a.c,-.15)}"/><ellipse cx="79" cy="110" rx="37" ry="27" fill="${a.c}"/>`+rep(60,i=>{const[x,y]=pt(R,80,111,34,24);return `<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.2" fill="${i%2?'#fbf3df':sd(a.c,-.12)}" transform="rotate(${f(R()*180)} ${x} ${y})"/>`})+mush(R,6,80,110,30,20)+dots(R,10,80,110,32,22,'#3f8f3a',1.7)+rep(5,()=>{const[x,y]=pt(R,80,108,24,14);return `<path d="M${x} ${y}l6 -2l1 3z" fill="#fff6d8"/>`}),
+ curry:(a,R)=>pool(a.s,46,33)+rep(10,()=>{const[x,y]=pt(R,80,112,32,21),s=f(11+R()*4);return `<rect x="${f(x-s/2)}" y="${f(y-s/2)}" width="${s}" height="${f(s*.8)}" rx="4" fill="${a.c}" transform="rotate(${f(R()*90)} ${x} ${y})"/>`})+`<path d="M58 106q20-10 44 4" stroke="#fbf3df" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`+rep(8,()=>{const[x,y]=pt(R,80,110,30,20);return `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="2" fill="#4f9a35" transform="rotate(${f(R()*180)} ${x} ${y})"/>`})
+};
+const mound=(c,R)=>`${shd(142,70,26,17)}<ellipse cx="142" cy="70" rx="26" ry="18" fill="${sd(c,-.14)}"/><ellipse cx="141" cy="68" rx="23" ry="15" fill="${c}"/><ellipse cx="135" cy="63" rx="10" ry="5" fill="${sd(c,.4)}" opacity=".7"/><path d="M128 70q12-9 26 0" stroke="${sd(c,-.22)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const SX={carrot:'#ec7a2c',corn:'#f4c63a',nuts:'#e9d2a2',raisin:'#4a2030'};
+const S={
+ pure:(a,R)=>mound('#f2dfa4',R)+`<rect x="144" y="60" width="9" height="7" rx="1.5" fill="#f7d34f"/>`+dots(R,6,141,68,18,10,'#3f8f3a',1.5),
+ camote:(a,R)=>mound(a.m==='chop'?'#f0b25a':'#ef9a4c',R)+dots(R,6,141,68,18,10,'#3f8f3a',1.5),
+ polenta:(a,R)=>mound('#f1c643',R)+rep(6,()=>{const[x,y]=pt(R,141,67,16,9);return `<rect x="${x}" y="${y}" width="6" height="2.4" rx="1" fill="#fff4cf" transform="rotate(${f(R()*90)} ${x} ${y})"/>`}),
+ rice:(a,R)=>`${shd(142,70,27,18)}<ellipse cx="142" cy="70" rx="27" ry="18" fill="#e9e0cb"/><ellipse cx="141" cy="68" rx="25" ry="16" fill="#fbf7ec"/>`+rep(44,()=>{const[x,y]=pt(R,141,68,22,13);return `<ellipse cx="${x}" cy="${y}" rx="2.3" ry="1" fill="#ddd1b4" transform="rotate(${f(R()*180)} ${x} ${y})"/>`})+(a.sx?rep(10,()=>{const[x,y]=pt(R,141,68,20,12);return a.sx==='nuts'?`<ellipse cx="${x}" cy="${y}" rx="3.2" ry="1.5" fill="${SX.nuts}" stroke="#c9a46a" stroke-width=".6"/>`:`<circle cx="${x}" cy="${y}" r="1.9" fill="${SX[a.sx]}"/>`}):''),
+ potatoes:(a,R)=>shd(142,70,24,15)+rep(9,()=>{const[x,y]=pt(R,142,68,18,11);return `<rect x="${f(x-5.5)}" y="${f(y-5)}" width="11" height="10" rx="3" fill="#d29433" transform="rotate(${f(R()*60)} ${x} ${y})"/><rect x="${f(x-4)}" y="${f(y-4)}" width="6" height="3" rx="1.5" fill="#f3c76a"/>`})+dots(R,8,142,68,20,12,'#3f8f3a',1.4),
+ potround:(a,R)=>[[130,64],[148,60],[140,76],[157,74],[124,78]].map(([x,y])=>shd(x,y,8.5,8)+`<circle cx="${x}" cy="${y}" r="8.5" fill="#e9c271" stroke="#b88a45" stroke-width="1.5"/><ellipse cx="${x-2.5}" cy="${y-3}" rx="3" ry="1.6" fill="#f8e2a8"/>`).join('')+rep(8,()=>{const[x,y]=pt(R,141,68,22,13);return `<path d="M${x} ${y}l4 -2" stroke="#3f8f3a" stroke-width="1.6" stroke-linecap="round"/>`}),
+ fries:(a,R)=>S.rice(a,R)+rep(6,i=>`<rect x="${112+i*6}" y="${f(76+(i%2)*4)}" width="5" height="22" rx="2" fill="#f2c14e" stroke="#c9922e" stroke-width=".8" transform="rotate(${-30+i*12} ${114+i*6} 86)"/>`),
+ tortillas:(a,R)=>[[118,62,-10],[134,72,8],[146,56,-4]].map(([x,y,r])=>`<g transform="rotate(${r} ${x+16} ${y})">${shd(x+16,y-6,16,8)}<path d="M${x} ${y}a16 16 0 0 1 32 0z" fill="#eed39a" stroke="#c9a061" stroke-width="1.5"/></g>`).join('')+dots(R,10,140,60,20,8,'#b98a4a',1.4),
+ bread:(a,R)=>[[122,60,-12],[140,66,6],[124,78,14]].map(([x,y,r])=>`<rect x="${x}" y="${y}" width="24" height="14" rx="6" fill="#e6b86c" stroke="#b5793a" stroke-width="2.5" transform="rotate(${r} ${x+12} ${y+7})"/>`).join('')+dots(R,10,136,70,16,10,'#3f8f3a',1.4),
+ grill:(a,R)=>`${shd(140,68,26,15)}<ellipse cx="140" cy="68" rx="26" ry="15" fill="#c98a4a"/><ellipse cx="139" cy="67" rx="24" ry="13" fill="#e2b06a"/>`+rep(4,i=>`<path d="M${124+i*9} 60l8 14" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/>`)+`<path d="M158 82a9 9 0 0 1 16 0z" fill="#f4d348" stroke="#e2b52a" stroke-width="1.2"/>`,
+ none:()=>''
+};
+const salad=(a,R)=>shd(142,140,24,18)+rep(18,i=>{const[x,y]=pt(R,142,139,20,15),c=a.sal[i%a.sal.length];return `<ellipse cx="${x}" cy="${y}" rx="8" ry="4.4" fill="${c}" stroke="${sd(c,-.18)}" stroke-width=".8" transform="rotate(${f(R()*180)} ${x} ${y})"/>`})+dots(R,6,142,139,18,13,a.sal[1]||a.sal[0],2.4);
+function plate(r,small){
+  const R=rng(r.id),a=r.a;
+  const big=a.m==='spaghetti',sal=salad(a,R),side=S[a.sd]?S[a.sd](a,R):'',main=M[a.m](a,R);
+  const sal2=big?`<g transform="translate(150 150) scale(.75) translate(-142 -139)">${sal}</g>`:'';
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Ilustración: ${r.n}"><circle cx="105" cy="107" r="92" fill="#000" opacity=".25"/><circle cx="100" cy="100" r="92" fill="#ece2d0"/><circle cx="100" cy="100" r="88" fill="#fbf7ef"/><circle cx="100" cy="100" r="72" fill="#fffdf8" stroke="#ece2d0" stroke-width="1.5"/>${big?'':sal}${side}${main}${sal2}${small?'':`<g transform="translate(30 36)"><ellipse cx="-6" cy="0" rx="11" ry="5" fill="#1f5a3a" transform="rotate(-30)"/><ellipse cx="8" cy="-4" rx="11" ry="5" fill="#2a6b47" transform="rotate(20)"/><circle cx="2" cy="4" r="3.4" fill="#c8202f"/><circle cx="7" cy="7" r="3" fill="#d92a3a"/><circle cx="-2" cy="8" r="3" fill="#b81a2a"/></g>`}</svg>`;
+}
+
+/* ---------- ruleta ---------- */
+const COL=['#e8473c','#f4e3c3','#f0b232','#2f6f62'],TXT=['#fff8ec','#3a1d14','#3a1d14','#fff8ec'];
+const N=D.length,step=360/N,rad=d=>(d-90)*Math.PI/180;
+const P=(r,d)=>`${f(r*Math.cos(rad(d)))} ${f(r*Math.sin(rad(d)))}`;
+const $=id=>document.getElementById(id);
+$('wheel').innerHTML=`<svg viewBox="-110 -110 220 220" aria-hidden="true"><circle r="109" fill="#3a1d14"/>`+
+ D.map((r,i)=>{const a0=i*step,a1=a0+step,m=a0+step/2;return `<path d="M0 0L${P(100,a0)}A100 100 0 0 1 ${P(100,a1)}Z" fill="${COL[i%4]}" stroke="#3a1d14" stroke-width=".6"/><text transform="rotate(${f(m-90)})" x="93" y="0" text-anchor="end" dominant-baseline="central" font-family="Figtree,sans-serif" font-weight="800" font-size="8" fill="${TXT[i%4]}">${r.sh}</text>`}).join('')+
+ rep(N,i=>`<circle cx="${f(104.5*Math.cos(rad(i*step)))}" cy="${f(104.5*Math.sin(rad(i*step)))}" r="2.6" fill="${i%2?'#f0b232':'#fff8ec'}"/>`)+`</svg>`;
+
+const store={get(k,d){try{const v=localStorage.getItem('cena23:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cena23:'+k,JSON.stringify(v))}catch(e){}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rot=0,spinning=false,last=-1,cur=null;const seen=new Set();
+const views=['vWheel','vDish','vCook'];
+function go(v){views.forEach(x=>$(x).hidden=x!==v);if(v==='vWheel')renderSaved();window.scrollTo(0,0)}
+
+function spin(){
+  if(spinning)return;spinning=true;$('spin').disabled=$('hub').disabled=true;$('spin').textContent='Girando…';
+  let opts=D.map((_,i)=>i).filter(i=>!seen.has(i)&&i!==last);
+  if(!opts.length){seen.clear();opts=D.map((_,i)=>i).filter(i=>i!==last)}
+  const i=opts[Math.floor(Math.random()*opts.length)];seen.add(i);last=i;
+  const mid=(i+.5)*step,jit=(Math.random()-.5)*step*.6,c=((rot%360)+360)%360;
+  rot+=360*6+((((360-mid+jit)-c)%360)+360)%360;
+  $('wheel').style.transform=`rotate(${rot}deg)`;
+  setTimeout(()=>{spinning=false;$('spin').disabled=$('hub').disabled=false;$('spin').textContent='Girar la ruleta';showDish(i)},(reduce?900:5200)+300);
+}
+function showDish(i){
+  const r=D[i];cur=i;
+  $('dArt').innerHTML=plate(r);$('dName').textContent=r.n;
+  $('dChips').innerHTML=[r.t,r.eq,'Dificultad: '+r.lv].map(x=>`<span class="chip">${x}</span>`).join('');
+  $('dMenu').innerHTML=[['Plato principal',r.mm],['Acompañamiento',r.sd],['Ensalada',r.sl],['Postre',r.ds]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('dIng').innerHTML=Object.entries(r.ing).map(([g,l])=>`<div><h4>${g}</h4><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+  go('vDish');
+}
+function renderSaved(){
+  const id=store.get('choice',null),r=D.find(x=>x.id===id),el=$('saved');
+  if(!r){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<span>Su cena del 23: <b>${r.n}</b></span><button id="openSaved">Abrir receta</button>`;
+  $('openSaved').onclick=()=>openCook(D.indexOf(r));
+}
+
+/* ---------- cocina ---------- */
+const fm=t=>t>=60?`${Math.floor(t/60)} h${t%60?' '+t%60+' min':''}`:`${t} min`;
+const mmss=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+function openCook(i){
+  cur=i;const r=D[i];store.set('choice',r.id);
+  $('cArt').innerHTML=plate(r,1);$('cName').textContent=r.n;$('cMeta').textContent=`${r.t} · ${r.eq}`;
+  renderSteps();renderShop();tab('steps');go('vCook');
+}
+function renderSteps(){
+  const r=D[cur],done=store.get('steps:'+r.id,[]),groups=Object.keys(r.ing);
+  $('steps').innerHTML=r.st.map(([txt,t],i)=>{const k=r.id+':'+i;return `<li class="${done.includes(i)?'done':''}"><button class="chk" data-s="${i}" aria-pressed="${done.includes(i)}" aria-label="Marcar paso ${i+1}">${i+1}</button><div><p>${txt}</p>${t?`<button class="tmr" data-t="${i}" data-k="${k}">Temporizador ${fm(t)}</button>`:''}</div></li>`}).join('');
+  paintTimers();
+}
+function renderShop(){
+  const r=D[cur],got=store.get('shop:'+r.id,[]);let n=0;
+  const html=Object.entries(r.ing).map(([g,l])=>`<h4>${g}</h4>`+l.map(x=>{const k=n++;return `<label><input type="checkbox" data-c="${k}" ${got.includes(k)?'checked':''}><span>${x}</span></label>`}).join('')).join('');
+  $('shop').innerHTML=html+`<div class="tools"><button id="copy">Copiar lo que falta</button><button id="clear">Desmarcar todo</button><span id="msg" class="msg"></span></div><div id="fallback"></div>`;
+  count();
+}
+function count(){const r=D[cur],tot=Object.values(r.ing).flat().length,got=store.get('shop:'+r.id,[]).length,m=$('msg');if(m)m.textContent=got>=tot?'¡Tienen todo!':`Faltan ${tot-got} de ${tot}`}
+function tab(w){$('tSteps').setAttribute('aria-selected',w==='steps');$('tShop').setAttribute('aria-selected',w==='shop');$('steps').hidden=w!=='steps';$('shop').hidden=w!=='shop'}
+
+/* ---------- temporizadores ---------- */
+const timers=new Map();let ac=null,iv=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(){if(!ac)return;try{for(let j=0;j<4;j++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+j*.45;o.frequency.value=j%2?988:784;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.start(t);o.stop(t+.4)}}catch(e){}}
+function startTimer(k,label,min){audio();timers.set(k,{label,end:Date.now()+min*60000,done:false});if(!iv)iv=setInterval(tick,500);tick()}
+function tick(){
+  const now=Date.now();
+  timers.forEach(t=>{if(!t.done&&t.end<=now){t.done=true;beep();try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}}});
+  if(!timers.size&&iv){clearInterval(iv);iv=null}
+  const dock=$('dock');
+  dock.hidden=!timers.size;
+  dock.innerHTML=[...timers].map(([k,t])=>`<div class="tm ${t.done?'ring':''}"><span>${t.label}</span><b>${t.done?'¡Listo!':mmss((t.end-now)/1000)}</b><button data-x="${k}" aria-label="Quitar temporizador">×</button></div>`).join('');
+  document.body.style.paddingTop=timers.size?dock.offsetHeight+'px':'';
+  paintTimers();
+}
+function paintTimers(){
+  document.querySelectorAll('.tmr').forEach(b=>{const t=timers.get(b.dataset.k),r=D[cur],min=r.st[+b.dataset.t][1];
+    b.classList.toggle('on',!!t&&!t.done);b.classList.toggle('ok',!!t&&t.done);
+    b.textContent=!t?`Temporizador ${fm(min)}`:t.done?'¡Listo! · quitar':`Quedan ${mmss((t.end-Date.now())/1000)} · detener`;});
+}
+
+/* ---------- eventos ---------- */
+$('spin').onclick=spin;$('hub').onclick=spin;
+$('again').onclick=()=>{go('vWheel');setTimeout(spin,350)};
+$('pick').onclick=()=>openCook(cur);
+$('tSteps').onclick=()=>tab('steps');$('tShop').onclick=()=>tab('shop');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('all').innerHTML=D.map((r,i)=>`<button data-i="${i}">${r.n}</button>`).join('');
+$('all').onclick=e=>{const b=e.target.closest('button');if(b)showDish(+b.dataset.i)};
+$('steps').onclick=e=>{
+  const c=e.target.closest('.chk'),t=e.target.closest('.tmr'),r=D[cur];
+  if(c){const i=+c.dataset.s;let d=store.get('steps:'+r.id,[]);d=d.includes(i)?d.filter(x=>x!==i):[...d,i];store.set('steps:'+r.id,d);renderSteps()}
+  if(t){const k=t.dataset.k,i=+t.dataset.t;if(timers.has(k)){timers.delete(k)}else{startTimer(k,`${r.sh} · paso ${i+1}`,r.st[i][1])}tick()}
+};
+$('dock').onclick=e=>{const b=e.target.closest('[data-x]');if(b){timers.delete(b.dataset.x);tick()}};
+$('shop').onchange=e=>{const c=e.target.closest('[data-c]');if(!c)return;const r=D[cur],k=+c.dataset.c;let g=store.get('shop:'+r.id,[]);g=c.checked?[...g,k]:g.filter(x=>x!==k);store.set('shop:'+r.id,g);count()};
+$('shop').onclick=async e=>{
+  const r=D[cur];
+  if(e.target.id==='clear'){store.set('shop:'+r.id,[]);renderShop()}
+  if(e.target.id==='copy'){
+    const got=store.get('shop:'+r.id,[]);let n=0;
+    const txt=`Lista de compras: ${r.n}\n`+Object.entries(r.ing).map(([g,l])=>{const items=l.filter(()=>!got.includes(n++));return items.length?`\n${g}\n`+items.map(x=>'- '+x).join('\n'):''}).join('')+'\n';
+    try{await navigator.clipboard.writeText(txt);$('msg').textContent='Lista copiada'}
+    catch(err){$('fallback').innerHTML='<textarea id="ta" aria-label="Lista de compras"></textarea>';$('ta').value=txt;$('ta').select();$('msg').textContent='Selecciónenla y cópienla'}
+  }
+};
+renderSaved();
+}
+</script>
+</body>
+</html>
